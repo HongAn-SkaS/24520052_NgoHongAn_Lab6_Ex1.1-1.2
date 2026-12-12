@@ -1,11 +1,10 @@
 import request from 'supertest';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
 import { loadEnv } from '../src/config/env.js';
-import { testEnv } from './helpers/testEnv.js';
+import { buildTestApp } from './helpers/buildApp.js';
 
 describe('app foundation', () => {
-  const app = createApp({ env: testEnv });
+  const { app } = buildTestApp();
 
   it('GET /health returns ok', async () => {
     const res = await request(app).get('/health');

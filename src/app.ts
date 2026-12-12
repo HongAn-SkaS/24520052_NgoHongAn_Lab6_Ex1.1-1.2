@@ -1,22 +1,29 @@
 import express from 'express';
 import type { Env } from './config/env.js';
+import type { Storage } from './lib/storage.js';
+import { createAuthMiddleware, type TokenVerifier } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { createSignRouter } from './routes/sign.js';
 
 export interface AppDeps {
   env: Env;
+  verifyToken: TokenVerifier;
+  storage: Storage;
 }
 
-export function createApp(deps: AppDeps) {
+export function createApp({ verifyToken, storage }: AppDeps) {
   const app = express();
   app.disable('x-powered-by');
   app.use(express.json({ limit: '100kb' }));
 
+  const auth = createAuthMiddleware(verifyToken);
+
   app.get('/health', (_req, res) => {
     res.json({ status: 'ok' });
   });
+  app.use('/api/v2/media', createSignRouter({ auth, storage }));
 
   // Routes added in later steps are mounted above this line.
-  void deps;
   app.use(notFoundHandler);
   app.use(errorHandler);
   return app;
