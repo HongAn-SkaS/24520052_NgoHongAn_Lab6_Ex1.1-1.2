@@ -4,6 +4,7 @@ import type { Storage } from './lib/storage.js';
 import { createAuthMiddleware, type TokenVerifier } from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { createSignRouter } from './routes/sign.js';
+import { createAvatarRouter } from './routes/avatar.js';
 
 export interface AppDeps {
   env: Env;
@@ -22,6 +23,7 @@ export function createApp({ verifyToken, storage }: AppDeps) {
     res.json({ status: 'ok' });
   });
   app.use('/api/v2/media', createSignRouter({ auth, storage }));
+    app.use('/api/v2/media', createAvatarRouter({ auth, storage }));
 
   // Routes added in later steps are mounted above this line.
   app.use(notFoundHandler);
